@@ -1,0 +1,64 @@
+php
+require_once __DIR__ . '/config.php';
+$products = db()->query("SELECT * FROM products ORDER BY id")->fetchAll(PDO::FETCH_ASSOC);
+$categories = array_values(array_unique(array_column($products, 'category')));
+?><?
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>KreasiKita | Toko Alat Tulis & Hadiah</title>
+<link rel="stylesheet" href="assets/style.css">
+</head>
+<body>
+<header class="topbar">
+ <a class="brand" href="#"><span class="brand-mark">K</span><span>Kreasi<span class="brand-accent">Kita</span><small>Belajar jadi lebih seru</small></span></a>
+ <nav><a href="#beranda">Beranda</a><a href="#produk">Produk</a><a href="#tentang">Tentang</a><a href="#kontak">Kontak</a></nav>
+ <button class="cart-button" id="openCart">Keranjang <b id="cartCount">0</b></button>
+</header>
+<main>
+<section class="hero" id="beranda">
+ <div class="hero-copy"><span class="eyebrow">TOKO ONLINE KREATIF</span>
+  <h1>Temukan kebutuhan belajar dan <em>hadiah</em> dalam satu tempat.</h1>
+  <p>Perlengkapan sekolah, aksesori belajar, dan paket hadiah sederhana untuk menemani hari-harimu.</p>
+  <a class="primary-btn" href="#produk">Belanja Sekarang <span>→</span></a>
+  <div class="hero-note"><span>✦</span> Praktis · Terjangkau · Penuh warna</div>
+ </div>
+ <div class="hero-art"><div class="sun"></div><div class="paper paper-one">✎</div><div class="paper paper-two">✿</div><div class="pencil">✏️</div><div class="hero-sticker">MAKE<br>IT FUN!</div><div class="art-caption">Little things,<br>big inspiration.</div></div>
+</section>
+<section class="benefits">
+ <div><span>📚</span><strong>Teman belajar</strong><small>Perlengkapan pilihan</small></div>
+ <div><span>🎁</span><strong>Hadiah berkesan</strong><small>Paket simpel dan manis</small></div>
+ <div><span>💬</span><strong>Pesan mudah</strong><small>Konfirmasi langsung</small></div>
+</section>
+<section class="section" id="produk">
+ <div class="section-heading"><div><span class="eyebrow">PILIHAN KAMI</span><h2>Produk <em>favorit</em></h2><p>Temukan barang kecil yang bikin kegiatanmu lebih menyenangkan.</p></div>
+ <div class="filters"><input id="searchInput" type="search" placeholder="Cari produk..."><select id="categoryFilter"><option value="">Semua kategori</option><?php foreach($categories as $c): ?><option><?= htmlspecialchars($c) ?></option><?php endforeach; ?></select></div></div>
+ <div class="product-grid" id="productGrid">
+ <?php foreach($products as $p): ?>
+ <article class="product-card" data-name="<?= htmlspecialchars(strtolower($p['name'])) ?>" data-category="<?= htmlspecialchars($p['category']) ?>">
+  <div class="product-art art-<?= (int)$p['id'] ?>"><span><?= htmlspecialchars($p['emoji']) ?></span><small><?= htmlspecialchars($p['category']) ?></small></div>
+  <div class="product-info"><div class="product-title-row"><h3><?= htmlspecialchars($p['name']) ?></h3><span class="stock">Stok <?= (int)$p['stock'] ?></span></div>
+  <p><?= htmlspecialchars($p['description']) ?></p><div class="product-bottom"><strong>Rp <?= number_format($p['price'],0,',','.') ?></strong><button class="add-btn" data-id="<?= (int)$p['id'] ?>" <?= $p['stock'] < 1 ? 'disabled' : '' ?>>+ Keranjang</button></div></div>
+ </article>
+ <?php endforeach; ?>
+ </div><p class="empty-state" id="emptyState" hidden>Produk tidak ditemukan.</p>
+</section>
+<section class="about-section" id="tentang"><div class="about-graphic">🌼<span>CREATIVE<br>EVERYDAY</span></div><div><span class="eyebrow">CERITA KREASIKITA</span><h2>Hal sederhana bisa jadi <em>istimewa.</em></h2><p>KreasiKita adalah toko online yang menyediakan alat tulis, aksesori belajar, dan paket hadiah mini. Kami ingin membantu pelajar dan siapa pun menemukan kebutuhan sehari-hari dengan mudah dan harga bersahabat.</p><div class="about-points"><span>✓ Produk pilihan</span><span>✓ Harga terjangkau</span><span>✓ Pelayanan ramah</span></div></div></section>
+<section class="contact-section" id="kontak"><div><span class="eyebrow">ADA PERTANYAAN?</span><h2>Yuk, ngobrol dengan <em>Kami!</em></h2><p>Hubungi penjual untuk memastikan stok, ongkos kirim, dan metode pembayaran.</p></div><a class="primary-btn" href="https://wa.me/6281234567890" target="_blank" rel="noopener">Hubungi WhatsApp ↗</a></section>
+</main>
+<footer><a class="brand" href="#"><span class="brand-mark">K</span><span>Kreasi<span class="brand-accent">Kita</span><small>Belajar jadi lebih seru</small></span></a><p>© <?= date('Y') ?> KreasiKita. Dibuat dengan semangat kreativitas.</p></footer>
+<div class="overlay" id="overlay"></div>
+<aside class="cart-drawer" id="cartDrawer" aria-label="Keranjang belanja">
+ <div class="drawer-head"><div><span class="eyebrow">PESANANMU</span><h2>Keranjang</h2></div><button class="close-btn" id="closeCart">×</button></div>
+ <div id="cartItems" class="cart-items"><p class="cart-empty">Keranjang masih kosong.</p></div>
+ <div class="cart-footer"><div class="total-row"><span>Total sementara</span><strong id="cartTotal">Rp 0</strong></div><button class="primary-btn full" id="checkoutBtn">Lanjut Checkout →</button><small>Biaya pengiriman dikonfirmasi oleh penjual.</small></div>
+</aside>
+<div class="modal-wrap" id="checkoutModal"><div class="modal">
+ <button class="close-btn modal-close" id="closeCheckout">×</button><span class="eyebrow">SATU LANGKAH LAGI</span><h2>Formulir <em>Pesanan</em></h2>
+ <form id="checkoutForm"><label>Nama lengkap<input name="customer_name" required maxlength="100" placeholder="Nama kamu"></label><label>Nomor WhatsApp<input name="phone" required maxlength="30" placeholder="08xxxxxxxxxx"></label><label>Alamat pengiriman<textarea name="address" required rows="3" placeholder="Alamat lengkap atau tulis ambil di tempat"></textarea></label><label>Catatan (opsional)<textarea name="note" rows="2" placeholder="Catatan pesanan"></textarea></label><div class="checkout-total"><span>Total produk</span><strong id="checkoutTotal">Rp 0</strong></div><button class="primary-btn full" type="submit">Kirim Pesanan</button><p class="form-hint">Pesanan akan disimpan. Penjual akan menghubungi kamu untuk konfirmasi pembayaran dan pengiriman.</p></form>
+</div></div>
+<div class="toast" id="toast"></div>
+<script>window.KREASIKITA_PRODUCTS = <?= json_encode(array_map(fn($p)=>['id'=>(int)$p['id'],'name'=>$p['name'],'price'=>(int)$p['price'],'stock'=>(int)$p['stock'],'emoji'=>$p['emoji']],$products), JSON_UNESCAPED_UNICODE) ?>;</script>
+<script src="assets/app.js"></script>
+</body></html>
